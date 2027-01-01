@@ -1,0 +1,5 @@
+# Microsoft updates installed first, in this order, before Windows Update:
+# <sha256>  <URL in the Microsoft Update Catalog>
+# 2026-12 cumulative update (December 10, out-of-band), KB5143582, with its
+# servicing stack update (17763.9611)
+2cbfd484d41d788e5afce487befa86c0529297228238719550a766d06312719f  https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143582-x64_a3fdd1b89a3ac5080ad6cf1168696b93db34c5fc.msu
