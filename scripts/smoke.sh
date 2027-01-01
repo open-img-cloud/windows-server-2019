@@ -198,6 +198,22 @@ else:
               "Get-PnpDevice -Class Net | Format-Table -AutoSize Status,Problem,FriendlyName,InstanceId;"
               "Get-NetAdapter -IncludeHidden | Format-Table -AutoSize Name,Status,InterfaceDescription;"
               "Get-NetRoute -AddressFamily IPv4 | Format-Table -AutoSize"))
+    # Or Windows Setup, which runs Cloudbase-Init after sysprep: where it
+    # stopped. reg.exe and cmd.exe work even where PowerShell does not.
+    state = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Setup\State"
+    for title, command in (
+        ("image state", ("reg.exe", "query", state)),
+        ("setup key", ("reg.exe", "query", r"HKLM\SYSTEM\Setup")),
+        ("services", ("sc.exe", "query", "cloudbase-init")),
+        ("processes", ("tasklist.exe",)),
+        ("sysprep folder", ("cmd.exe", "/c", "dir", "/s", r"C:\Windows\System32\Sysprep\Panther")),
+        ("sysprep log", ("cmd.exe", "/c", "type", r"C:\Windows\System32\Sysprep\Panther\setupact.log")),
+        ("sysprep errors", ("cmd.exe", "/c", "type", r"C:\Windows\System32\Sysprep\Panther\setuperr.log")),
+        ("setup log", ("cmd.exe", "/c", "type", r"C:\Windows\Panther\UnattendGC\setupact.log")),
+        ("setup errors", ("cmd.exe", "/c", "type", r"C:\Windows\Panther\UnattendGC\setuperr.log")),
+    ):
+        print(f"--- {title} ---")
+        print("\n".join((run(*command) or "no output").splitlines()[-60:]))
     sys.exit(f"FAIL: {step} (last seen: {name!r})")
 print(f"ok: hostname {name} from the metadata server after {int(time.time() - start)} s")
 
